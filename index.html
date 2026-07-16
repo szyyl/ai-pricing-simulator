@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AI 订阅定价与成本模拟器</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;max-width:736px;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="AI 订阅定价与成本模拟器" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;AI 订阅定价与成本模拟器&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(--background) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: light-dark(rgb(255 255 255), rgb(24 24 24));
+  --foreground: light-dark(rgb(26 28 31), rgb(255 255 255));
+  --card: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(rgb(255 255 255), rgb(45 45 45));
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --primary-foreground: light-dark(rgb(255 255 255), rgb(13 13 13));
+  --secondary: light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: light-dark(
+    rgb(26 28 31 / 49.4%),
+    rgb(255 255 255 / 49.8%)
+  );
+  --accent: light-dark(rgb(229 242 255), rgb(13 39 63));
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(rgb(226 85 7), rgb(255 133 73));
+  --border: light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%));
+  --input: light-dark(
+    rgb(26 28 31 / 11.8%),
+    color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+  );
+  --ring: light-dark(rgb(51 156 255), rgb(131 195 255 / 76%));
+  --font-size-base: 14px;
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: 12.5px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+  --color-background-primary: var(--background);
+  --color-text-primary: var(--foreground);
+  --color-border-secondary: var(--border);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--viz-font-weight-medium);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget &gt; :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed=&quot;true&quot;],
+    [aria-selected=&quot;true&quot;],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;simple-pricing-calculator-usd&quot;&gt;
+  &lt;style&gt;
+    #simple-pricing-calculator-usd { display:grid; gap:24px; color:var(--foreground); }
+    #simple-pricing-calculator-usd .spu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    #simple-pricing-calculator-usd .spu-field { display:grid; gap:6px; min-width:0; }
+    #simple-pricing-calculator-usd .spu-field .form-control,
+    #simple-pricing-calculator-usd .spu-field .form-select { width:100%; min-width:0; }
+    #simple-pricing-calculator-usd .spu-wide { grid-column:1 / -1; }
+    #simple-pricing-calculator-usd .spu-range-head,
+    #simple-pricing-calculator-usd .spu-detail { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+    #simple-pricing-calculator-usd .spu-number { font-variant-numeric:tabular-nums; }
+    #simple-pricing-calculator-usd .spu-profit { color:var(--destructive); }
+    #simple-pricing-calculator-usd .spu-loss { color:var(--viz-series-3); }
+    #simple-pricing-calculator-usd .spu-coverage { display:grid; gap:10px; }
+    #simple-pricing-calculator-usd .spu-track { position:relative; height:22px; background:var(--muted); overflow:hidden; border-radius:999px; }
+    #simple-pricing-calculator-usd .spu-fill { height:100%; width:0; background:var(--viz-series-1); border-radius:inherit; transition:width 220ms ease-out; }
+    #simple-pricing-calculator-usd .spu-mark { position:absolute; inset:0 0 0 auto; width:2px; background:var(--foreground); }
+    #simple-pricing-calculator-usd .spu-section { display:grid; gap:14px; border-top:1px solid var(--border); padding-top:18px; }
+    #simple-pricing-calculator-usd .spu-factor-list { display:grid; }
+    #simple-pricing-calculator-usd .spu-factor-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); align-items:baseline; }
+    #simple-pricing-calculator-usd .spu-annual-chart { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:6px; min-height:220px; align-items:end; }
+    #simple-pricing-calculator-usd .spu-month { display:grid; grid-template-rows:1fr auto auto; gap:5px; min-width:0; text-align:center; height:220px; }
+    #simple-pricing-calculator-usd .spu-bars { display:flex; align-items:end; justify-content:center; gap:3px; min-height:150px; border-bottom:1px solid var(--border); }
+    #simple-pricing-calculator-usd .spu-bar { width:36%; min-height:2px; transition:height 220ms ease-out; }
+    #simple-pricing-calculator-usd .spu-bar-revenue { background:var(--viz-series-1); }
+    #simple-pricing-calculator-usd .spu-bar-cost { background:var(--viz-series-2); }
+    #simple-pricing-calculator-usd .spu-bar-usage { background:var(--viz-series-3); width:52%; }
+    #simple-pricing-calculator-usd .spu-legend { display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+    #simple-pricing-calculator-usd .spu-swatch { display:inline-block; width:10px; height:10px; margin-right:5px; }
+    #simple-pricing-calculator-usd .spu-swatch-revenue { background:var(--viz-series-1); }
+    #simple-pricing-calculator-usd .spu-swatch-cost { background:var(--viz-series-2); }
+    #simple-pricing-calculator-usd details { border-top:1px solid var(--border); padding-top:14px; }
+    #simple-pricing-calculator-usd summary { cursor:pointer; }
+    @media (max-width:520px) {
+      #simple-pricing-calculator-usd .spu-grid { grid-template-columns:1fr; }
+      #simple-pricing-calculator-usd .spu-wide { grid-column:auto; }
+      #simple-pricing-calculator-usd .spu-annual-chart { grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:18px; }
+    }
+    @media (prefers-reduced-motion:reduce) { #simple-pricing-calculator-usd .spu-fill, #simple-pricing-calculator-usd .spu-bar { transition:none; } }
+  &lt;/style&gt;
+
+  &lt;section class=&quot;spu-grid&quot; aria-label=&quot;套餐参数&quot;&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-reach-users&quot;&gt;
+      &lt;span&gt;每月触达功能用户数&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-reach-users&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; value=&quot;100000&quot; inputmode=&quot;numeric&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-avg-uses&quot;&gt;
+      &lt;span&gt;渗透后基础人均每月生成次数&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-avg-uses&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.1&quot; value=&quot;3&quot; inputmode=&quot;decimal&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label spu-wide&quot; for=&quot;spu-daily-average&quot;&gt;
+      &lt;span&gt;日平均生成数（自动计算）&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-daily-average&quot; type=&quot;number&quot; value=&quot;10000&quot; readonly aria-readonly=&quot;true&quot;&gt;
+    &lt;/label&gt;
+    &lt;div class=&quot;spu-wide&quot;&gt;&lt;h3&gt;周订阅&lt;/h3&gt;&lt;/div&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-weekly-price&quot;&gt;
+      &lt;span&gt;周订阅价格（美元）&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-weekly-price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.01&quot; value=&quot;0.99&quot; inputmode=&quot;decimal&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-weekly-quota&quot;&gt;
+      &lt;span&gt;每周包含次数&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-weekly-quota&quot; type=&quot;number&quot; min=&quot;1&quot; step=&quot;1&quot; value=&quot;20&quot; inputmode=&quot;numeric&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label spu-wide&quot; for=&quot;spu-weekly-conversion&quot;&gt;
+      &lt;span&gt;周订阅转化率（%）&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-weekly-conversion&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; value=&quot;3&quot; inputmode=&quot;decimal&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label spu-wide&quot; for=&quot;spu-weekly-usage&quot;&gt;
+      &lt;span class=&quot;spu-range-head&quot;&gt;&lt;span&gt;周订阅额度平均使用率&lt;/span&gt;&lt;span class=&quot;spu-number&quot; id=&quot;spu-weekly-usage-value&quot;&gt;65%&lt;/span&gt;&lt;/span&gt;
+      &lt;input class=&quot;form-range&quot; id=&quot;spu-weekly-usage&quot; type=&quot;range&quot; min=&quot;5&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;65&quot;&gt;
+    &lt;/label&gt;
+    &lt;div class=&quot;spu-wide&quot;&gt;&lt;h3&gt;月订阅&lt;/h3&gt;&lt;/div&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-monthly-price&quot;&gt;
+      &lt;span&gt;月订阅价格（美元）&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-monthly-price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.01&quot; value=&quot;2.99&quot; inputmode=&quot;decimal&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-monthly-quota&quot;&gt;
+      &lt;span&gt;每月包含次数&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-monthly-quota&quot; type=&quot;number&quot; min=&quot;1&quot; step=&quot;1&quot; value=&quot;60&quot; inputmode=&quot;numeric&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label spu-wide&quot; for=&quot;spu-monthly-conversion&quot;&gt;
+      &lt;span&gt;月订阅转化率（%）&lt;/span&gt;
+      &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-monthly-conversion&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; value=&quot;2&quot; inputmode=&quot;decimal&quot;&gt;
+    &lt;/label&gt;
+    &lt;label class=&quot;spu-field form-label spu-wide&quot; for=&quot;spu-monthly-usage&quot;&gt;
+      &lt;span class=&quot;spu-range-head&quot;&gt;&lt;span&gt;月订阅额度平均使用率&lt;/span&gt;&lt;span class=&quot;spu-number&quot; id=&quot;spu-monthly-usage-value&quot;&gt;65%&lt;/span&gt;&lt;/span&gt;
+      &lt;input class=&quot;form-range&quot; id=&quot;spu-monthly-usage&quot; type=&quot;range&quot; min=&quot;5&quot; max=&quot;100&quot; step=&quot;5&quot; value=&quot;65&quot;&gt;
+    &lt;/label&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;viz-grid&quot; aria-label=&quot;月度测算结果&quot; aria-live=&quot;polite&quot;&gt;
+    &lt;div class=&quot;card viz-stat&quot;&gt;
+      &lt;span class=&quot;text-muted&quot;&gt;月度模型成本&lt;/span&gt;
+      &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-cost&quot;&gt;—&lt;/span&gt;
+      &lt;span class=&quot;text-small&quot; id=&quot;spu-calls-note&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;card viz-stat&quot;&gt;
+      &lt;span class=&quot;text-muted&quot;&gt;周订阅&lt;/span&gt;
+      &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-weekly-revenue&quot;&gt;—&lt;/span&gt;
+      &lt;span class=&quot;text-small&quot; id=&quot;spu-weekly-note&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;card viz-stat&quot;&gt;
+      &lt;span class=&quot;text-muted&quot;&gt;月订阅&lt;/span&gt;
+      &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-monthly-revenue&quot;&gt;—&lt;/span&gt;
+      &lt;span class=&quot;text-small&quot; id=&quot;spu-monthly-note&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;card viz-stat&quot;&gt;
+      &lt;span class=&quot;text-muted&quot;&gt;盈亏&lt;/span&gt;
+      &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-result&quot;&gt;—&lt;/span&gt;
+      &lt;span class=&quot;text-small&quot; id=&quot;spu-result-note&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;spu-coverage&quot; aria-labelledby=&quot;spu-coverage-heading&quot;&gt;
+    &lt;div class=&quot;spu-detail&quot;&gt;
+      &lt;h3 id=&quot;spu-coverage-heading&quot;&gt;收入覆盖模型成本&lt;/h3&gt;
+      &lt;span class=&quot;spu-number&quot; id=&quot;spu-coverage-value&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-track&quot; role=&quot;img&quot; id=&quot;spu-coverage-track&quot; aria-label=&quot;收入覆盖模型成本比例&quot;&gt;
+      &lt;div class=&quot;spu-fill&quot; id=&quot;spu-coverage-fill&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;spu-mark&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-detail text-small&quot;&gt;
+      &lt;span id=&quot;spu-paid-calls-note&quot;&gt;—&lt;/span&gt;
+      &lt;span id=&quot;spu-trial-users-note&quot;&gt;—&lt;/span&gt;
+      &lt;span id=&quot;spu-break-even-note&quot;&gt;—&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;details&gt;
+    &lt;summary&gt;基础成本设置&lt;/summary&gt;
+    &lt;div class=&quot;spu-grid&quot;&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-unit-cost&quot;&gt;
+        &lt;span&gt;单次成本（人民币）&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-unit-cost&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;0.01&quot; value=&quot;0.47&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-exchange-rate&quot;&gt;
+        &lt;span&gt;1美元兑换人民币&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-exchange-rate&quot; type=&quot;number&quot; min=&quot;0.01&quot; step=&quot;0.01&quot; value=&quot;7.20&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-fee&quot;&gt;
+        &lt;span&gt;渠道费率（%）&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-fee&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.1&quot; value=&quot;6&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-trial-quota&quot;&gt;
+        &lt;span&gt;每位用户平均试用次数&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-trial-quota&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;10&quot; inputmode=&quot;numeric&quot;&gt;
+        &lt;span class=&quot;text-small text-muted&quot;&gt;按实际使用量计算；次数增加，试用成本同步增加&lt;/span&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-days&quot;&gt;
+        &lt;span&gt;每月天数&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-days&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;31&quot; step=&quot;1&quot; value=&quot;30&quot; inputmode=&quot;numeric&quot;&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+
+  &lt;section class=&quot;spu-section&quot; aria-labelledby=&quot;spu-factors-heading&quot;&gt;
+    &lt;div class=&quot;spu-detail&quot;&gt;
+      &lt;h2 id=&quot;spu-factors-heading&quot;&gt;影响赚钱的关键因素&lt;/h2&gt;
+      &lt;span class=&quot;text-small text-muted&quot;&gt;按月度盈亏影响绝对值排序&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-factor-list&quot; id=&quot;spu-factor-list&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;spu-section&quot; aria-labelledby=&quot;spu-annual-heading&quot;&gt;
+    &lt;div class=&quot;spu-detail&quot;&gt;
+      &lt;h2 id=&quot;spu-annual-heading&quot;&gt;全年动态调整&lt;/h2&gt;
+      &lt;span class=&quot;text-small text-muted&quot;&gt;当前参数作为第 1 个月基准&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-grid&quot; aria-label=&quot;全年变化参数&quot;&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-annual-user-growth&quot;&gt;
+        &lt;span&gt;触达用户每月增长率（%）&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-annual-user-growth&quot; type=&quot;number&quot; min=&quot;-100&quot; step=&quot;0.1&quot; value=&quot;5&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-annual-trial-delta&quot;&gt;
+        &lt;span&gt;人均试用次数每月变化&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-annual-trial-delta&quot; type=&quot;number&quot; step=&quot;0.1&quot; value=&quot;0&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-annual-weekly-delta&quot;&gt;
+        &lt;span&gt;周订阅转化率每月变化（百分点）&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-annual-weekly-delta&quot; type=&quot;number&quot; step=&quot;0.1&quot; value=&quot;0.1&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+      &lt;label class=&quot;spu-field form-label&quot; for=&quot;spu-annual-monthly-delta&quot;&gt;
+        &lt;span&gt;月订阅转化率每月变化（百分点）&lt;/span&gt;
+        &lt;input class=&quot;form-control spu-number&quot; id=&quot;spu-annual-monthly-delta&quot; type=&quot;number&quot; step=&quot;0.1&quot; value=&quot;0.1&quot; inputmode=&quot;decimal&quot;&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;viz-grid&quot; aria-label=&quot;全年汇总&quot; aria-live=&quot;polite&quot;&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;全年净收入&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-annual-revenue&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;全年模型成本&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-annual-cost&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;全年盈亏&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-annual-result&quot;&gt;—&lt;/span&gt;
+        &lt;span class=&quot;text-small&quot; id=&quot;spu-annual-result-note&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-legend text-small&quot; aria-label=&quot;图例&quot;&gt;
+      &lt;span&gt;&lt;span class=&quot;spu-swatch spu-swatch-revenue&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;净收入&lt;/span&gt;
+      &lt;span&gt;&lt;span class=&quot;spu-swatch spu-swatch-cost&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;模型成本&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-annual-chart&quot; id=&quot;spu-annual-chart&quot; role=&quot;img&quot; aria-label=&quot;未来12个月收入与成本对比&quot;&gt;&lt;/div&gt;
+
+    &lt;div class=&quot;spu-detail&quot;&gt;
+      &lt;h3&gt;累计使用效果&lt;/h3&gt;
+      &lt;span class=&quot;text-small text-muted&quot;&gt;每根柱子表示截至当月的累计生成次数&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;viz-grid&quot; aria-label=&quot;全年累计使用汇总&quot; aria-live=&quot;polite&quot;&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;累计触达用户人次&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-cumulative-reach&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;累计生成次数&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-cumulative-calls&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;card viz-stat&quot;&gt;
+        &lt;span class=&quot;text-muted&quot;&gt;累计付费订阅人次&lt;/span&gt;
+        &lt;span class=&quot;viz-stat-value spu-number&quot; id=&quot;spu-cumulative-paid&quot;&gt;—&lt;/span&gt;
+        &lt;span class=&quot;text-small&quot; id=&quot;spu-cumulative-paid-note&quot;&gt;—&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;spu-annual-chart&quot; id=&quot;spu-cumulative-chart&quot; role=&quot;img&quot; aria-label=&quot;未来十二个月累计生成次数&quot;&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;script&gt;
+    (() =&gt; {
+      const root = document.getElementById(&#x27;simple-pricing-calculator-usd&#x27;);
+      if (!root) return;
+      const get = (id) =&gt; root.querySelector(id);
+      const reachUsers = get(&#x27;#spu-reach-users&#x27;);
+      const avgUses = get(&#x27;#spu-avg-uses&#x27;);
+      const dailyAverageOutput = get(&#x27;#spu-daily-average&#x27;);
+      const weeklyPrice = get(&#x27;#spu-weekly-price&#x27;);
+      const weeklyQuota = get(&#x27;#spu-weekly-quota&#x27;);
+      const weeklyConversion = get(&#x27;#spu-weekly-conversion&#x27;);
+      const weeklyUsage = get(&#x27;#spu-weekly-usage&#x27;);
+      const monthlyPrice = get(&#x27;#spu-monthly-price&#x27;);
+      const monthlyQuota = get(&#x27;#spu-monthly-quota&#x27;);
+      const monthlyConversion = get(&#x27;#spu-monthly-conversion&#x27;);
+      const monthlyUsage = get(&#x27;#spu-monthly-usage&#x27;);
+      const unitCost = get(&#x27;#spu-unit-cost&#x27;);
+      const exchangeRate = get(&#x27;#spu-exchange-rate&#x27;);
+      const fee = get(&#x27;#spu-fee&#x27;);
+      const trialQuota = get(&#x27;#spu-trial-quota&#x27;);
+      const days = get(&#x27;#spu-days&#x27;);
+      const annualUserGrowth = get(&#x27;#spu-annual-user-growth&#x27;);
+      const annualTrialDelta = get(&#x27;#spu-annual-trial-delta&#x27;);
+      const annualWeeklyDelta = get(&#x27;#spu-annual-weekly-delta&#x27;);
+      const annualMonthlyDelta = get(&#x27;#spu-annual-monthly-delta&#x27;);
+      const dollars = new Intl.NumberFormat(&#x27;en-US&#x27;, { style:&#x27;currency&#x27;, currency:&#x27;USD&#x27;, minimumFractionDigits:2, maximumFractionDigits:2 });
+      const compactDollars = new Intl.NumberFormat(&#x27;en-US&#x27;, { style:&#x27;currency&#x27;, currency:&#x27;USD&#x27;, notation:&#x27;compact&#x27;, maximumFractionDigits:1 });
+      const integer = new Intl.NumberFormat(&#x27;zh-CN&#x27;, { maximumFractionDigits:0 });
+      const compactInteger = new Intl.NumberFormat(&#x27;zh-CN&#x27;, { notation:&#x27;compact&#x27;, maximumFractionDigits:1 });
+      const valueOf = (input, fallback=0) =&gt; {
+        const value = Number(input.value);
+        return Number.isFinite(value) ? Math.max(0,value) : fallback;
+      };
+      const signedValueOf = (input, fallback=0) =&gt; {
+        const value = Number(input.value);
+        return Number.isFinite(value) ? value : fallback;
+      };
+      const projectMonth = (reachValue, weeklyPercent, monthlyPercent, trialUsesValue) =&gt; {
+        const daysValue = Math.max(1,valueOf(days,30));
+        const weeklyConversionValue = Math.min(100,Math.max(0,weeklyPercent))/100;
+        const monthlyConversionValue = Math.min(100,Math.max(0,monthlyPercent))/100;
+        const conversionTotal = weeklyConversionValue+monthlyConversionValue;
+        const conversionScale = conversionTotal&gt;1 ? 1/conversionTotal : 1;
+        const weeklySubscribers = reachValue*weeklyConversionValue*conversionScale;
+        const monthlySubscribers = reachValue*monthlyConversionValue*conversionScale;
+        const weeklyCycles = daysValue/7;
+        const weeklyExpectedUses = Math.max(1,valueOf(weeklyQuota,1))*valueOf(weeklyUsage)/100;
+        const monthlyExpectedUses = Math.max(1,valueOf(monthlyQuota,1))*valueOf(monthlyUsage)/100;
+        const calls = reachValue*valueOf(avgUses)+reachValue*Math.max(0,trialUsesValue)+weeklySubscribers*weeklyExpectedUses*weeklyCycles+monthlySubscribers*monthlyExpectedUses;
+        const feeMultiplier = 1-Math.min(100,valueOf(fee))/100;
+        const revenue = weeklySubscribers*valueOf(weeklyPrice)*weeklyCycles*feeMultiplier+monthlySubscribers*valueOf(monthlyPrice)*feeMultiplier;
+        const cost = calls*valueOf(unitCost)/Math.max(0.01,valueOf(exchangeRate,7.2));
+        return { reach:reachValue, calls, weeklySubscribers, monthlySubscribers, revenue, cost, result:revenue-cost };
+      };
+      const calculate = () =&gt; {
+        const daysValue = Math.max(1,valueOf(days,30));
+        const reachValue = valueOf(reachUsers);
+        const weeklyConversionValue = Math.min(100,valueOf(weeklyConversion))/100;
+        const monthlyConversionValue = Math.min(100,valueOf(monthlyConversion))/100;
+        const conversionTotal = weeklyConversionValue+monthlyConversionValue;
+        const conversionScale = conversionTotal&gt;1 ? 1/conversionTotal : 1;
+        const weeklySubscribers = reachValue*weeklyConversionValue*conversionScale;
+        const monthlySubscribers = reachValue*monthlyConversionValue*conversionScale;
+        const weeklyCycles = daysValue/7;
+        const trialUsesValue = valueOf(trialQuota);
+        const weeklyExpectedUses = Math.max(1,valueOf(weeklyQuota,1))*valueOf(weeklyUsage)/100;
+        const monthlyExpectedUses = Math.max(1,valueOf(monthlyQuota,1))*valueOf(monthlyUsage)/100;
+        const baseCalls = reachValue*valueOf(avgUses);
+        const trialCalls = reachValue*trialUsesValue;
+        const weeklyCalls = weeklySubscribers*weeklyExpectedUses*weeklyCycles;
+        const monthlyCalls = monthlySubscribers*monthlyExpectedUses;
+        const totalCalls = baseCalls+trialCalls+weeklyCalls+monthlyCalls;
+        const dailyAverage = totalCalls/daysValue;
+        dailyAverageOutput.value = Math.round(dailyAverage);
+        const feeMultiplier = 1-Math.min(100,valueOf(fee))/100;
+        const weeklyRevenue = weeklySubscribers*valueOf(weeklyPrice)*weeklyCycles*feeMultiplier;
+        const monthlyRevenue = monthlySubscribers*valueOf(monthlyPrice)*feeMultiplier;
+        const netRevenue = weeklyRevenue+monthlyRevenue;
+        const rate = Math.max(0.01,valueOf(exchangeRate,7.2));
+        const modelCost = totalCalls*valueOf(unitCost)/rate;
+        const result = netRevenue-modelCost;
+        const coverage = modelCost&gt;0 ? netRevenue/modelCost*100 : 0;
+        const unitCostUsd = valueOf(unitCost)/rate;
+        const trialCost = trialCalls*unitCostUsd;
+        const weeklyUnitResult = valueOf(weeklyPrice)*feeMultiplier-weeklyExpectedUses*unitCostUsd;
+        const monthlyUnitResult = valueOf(monthlyPrice)*feeMultiplier-monthlyExpectedUses*unitCostUsd;
+        const weeklyBreakEven = unitCostUsd&gt;0 ? valueOf(weeklyPrice)*feeMultiplier/(Math.max(1,valueOf(weeklyQuota,1))*unitCostUsd)*100 : 0;
+        const monthlyBreakEven = unitCostUsd&gt;0 ? valueOf(monthlyPrice)*feeMultiplier/(Math.max(1,valueOf(monthlyQuota,1))*unitCostUsd)*100 : 0;
+
+        get(&#x27;#spu-cost&#x27;).textContent = dollars.format(modelCost);
+        get(&#x27;#spu-weekly-usage-value&#x27;).textContent = `${valueOf(weeklyUsage)}%`;
+        get(&#x27;#spu-monthly-usage-value&#x27;).textContent = `${valueOf(monthlyUsage)}%`;
+        get(&#x27;#spu-calls-note&#x27;).textContent = `月生成 ${integer.format(totalCalls)} 次 · 日均 ${integer.format(dailyAverage)} 次`;
+        get(&#x27;#spu-weekly-revenue&#x27;).textContent = dollars.format(weeklyRevenue);
+        get(&#x27;#spu-weekly-note&#x27;).textContent = `${integer.format(weeklySubscribers)} 人 · 人均 ${weeklyExpectedUses.toFixed(1)} 次/周 · 单人${weeklyUnitResult&gt;=0?&#x27;赚&#x27;:&#x27;亏&#x27;} ${dollars.format(Math.abs(weeklyUnitResult))}`;
+        get(&#x27;#spu-monthly-revenue&#x27;).textContent = dollars.format(monthlyRevenue);
+        get(&#x27;#spu-monthly-note&#x27;).textContent = `${integer.format(monthlySubscribers)} 人 · 人均 ${monthlyExpectedUses.toFixed(1)} 次/月 · 单人${monthlyUnitResult&gt;=0?&#x27;赚&#x27;:&#x27;亏&#x27;} ${dollars.format(Math.abs(monthlyUnitResult))}`;
+        const resultElement = get(&#x27;#spu-result&#x27;);
+        resultElement.textContent = `${result&gt;=0?&#x27;赚钱 &#x27;:&#x27;亏钱 &#x27;}${dollars.format(Math.abs(result))}`;
+        resultElement.classList.toggle(&#x27;spu-profit&#x27;,result&gt;=0);
+        resultElement.classList.toggle(&#x27;spu-loss&#x27;,result&lt;0);
+        resultElement.classList.remove(&#x27;text-destructive&#x27;);
+        get(&#x27;#spu-result-note&#x27;).textContent = result&gt;=0?&#x27;收入高于模型成本&#x27;:&#x27;支出高于收入&#x27;;
+        get(&#x27;#spu-coverage-value&#x27;).textContent = `${coverage.toFixed(1)}%`;
+        get(&#x27;#spu-coverage-fill&#x27;).style.width = `${Math.min(100,coverage)}%`;
+        get(&#x27;#spu-coverage-track&#x27;).setAttribute(&#x27;aria-label&#x27;,`收入覆盖模型成本${coverage.toFixed(1)}%`);
+        get(&#x27;#spu-paid-calls-note&#x27;).textContent = `周订阅 ${integer.format(weeklySubscribers)} 人 · 月订阅 ${integer.format(monthlySubscribers)} 人`;
+        get(&#x27;#spu-trial-users-note&#x27;).textContent = `免费试用 ${integer.format(trialCalls)} 次 · 成本 ${dollars.format(trialCost)}`;
+        get(&#x27;#spu-break-even-note&#x27;).textContent = `盈亏平衡：周 ${weeklyBreakEven.toFixed(1)}% · 月 ${monthlyBreakEven.toFixed(1)}%`;
+
+        const factors = [
+          { label:&#x27;人均试用次数 +1&#x27;, impact:-reachValue*unitCostUsd },
+          { label:&#x27;周订阅转化率 +1 个百分点&#x27;, impact:reachValue*0.01*weeklyCycles*(valueOf(weeklyPrice)*feeMultiplier-weeklyExpectedUses*unitCostUsd) },
+          { label:&#x27;月订阅转化率 +1 个百分点&#x27;, impact:reachValue*0.01*(valueOf(monthlyPrice)*feeMultiplier-monthlyExpectedUses*unitCostUsd) },
+          { label:&#x27;单次模型成本 +¥0.01&#x27;, impact:-totalCalls*0.01/rate },
+          { label:&#x27;触达用户数 +1%&#x27;, impact:result*0.01 }
+        ].sort((a,b)=&gt;Math.abs(b.impact)-Math.abs(a.impact));
+        const factorList = get(&#x27;#spu-factor-list&#x27;);
+        factorList.replaceChildren();
+        factors.forEach((factor,index) =&gt; {
+          const row = document.createElement(&#x27;div&#x27;);
+          row.className = &#x27;spu-factor-row&#x27;;
+          const label = document.createElement(&#x27;span&#x27;);
+          label.textContent = `${index+1}. ${factor.label}`;
+          const impact = document.createElement(&#x27;span&#x27;);
+          impact.className = `spu-number ${factor.impact&gt;=0?&#x27;spu-profit&#x27;:&#x27;spu-loss&#x27;}`;
+          impact.textContent = `${factor.impact&gt;=0?&#x27;月盈亏增加 &#x27;:&#x27;月盈亏减少 &#x27;}${dollars.format(Math.abs(factor.impact))}`;
+          row.append(label,impact);
+          factorList.append(row);
+        });
+
+        const userGrowth = Math.max(-100,signedValueOf(annualUserGrowth))/100;
+        const weeklyDelta = signedValueOf(annualWeeklyDelta);
+        const monthlyDelta = signedValueOf(annualMonthlyDelta);
+        const trialDelta = signedValueOf(annualTrialDelta);
+        const months = Array.from({length:12},(_,index) =&gt; {
+          const monthReach = reachValue*Math.pow(Math.max(0,1+userGrowth),index);
+          return projectMonth(
+            monthReach,
+            valueOf(weeklyConversion)+weeklyDelta*index,
+            valueOf(monthlyConversion)+monthlyDelta*index,
+            Math.max(0,trialUsesValue+trialDelta*index)
+          );
+        });
+        const annualRevenue = months.reduce((sum,month)=&gt;sum+month.revenue,0);
+        const annualCost = months.reduce((sum,month)=&gt;sum+month.cost,0);
+        const annualResult = annualRevenue-annualCost;
+        get(&#x27;#spu-annual-revenue&#x27;).textContent = dollars.format(annualRevenue);
+        get(&#x27;#spu-annual-cost&#x27;).textContent = dollars.format(annualCost);
+        const annualResultElement = get(&#x27;#spu-annual-result&#x27;);
+        annualResultElement.textContent = `${annualResult&gt;=0?&#x27;赚钱 &#x27;:&#x27;亏钱 &#x27;}${dollars.format(Math.abs(annualResult))}`;
+        annualResultElement.classList.toggle(&#x27;spu-profit&#x27;,annualResult&gt;=0);
+        annualResultElement.classList.toggle(&#x27;spu-loss&#x27;,annualResult&lt;0);
+        get(&#x27;#spu-annual-result-note&#x27;).textContent = `第12个月${months[11].result&gt;=0?&#x27;赚钱&#x27;:&#x27;亏钱&#x27;} ${dollars.format(Math.abs(months[11].result))}`;
+        const annualChart = get(&#x27;#spu-annual-chart&#x27;);
+        const maxBarValue = Math.max(1,...months.flatMap(month=&gt;[month.revenue,month.cost]));
+        annualChart.replaceChildren();
+        months.forEach((month,index) =&gt; {
+          const monthElement = document.createElement(&#x27;div&#x27;);
+          monthElement.className = &#x27;spu-month&#x27;;
+          monthElement.setAttribute(&#x27;aria-label&#x27;,`第${index+1}个月，收入${dollars.format(month.revenue)}，成本${dollars.format(month.cost)}，${month.result&gt;=0?&#x27;赚钱&#x27;:&#x27;亏钱&#x27;}${dollars.format(Math.abs(month.result))}`);
+          const bars = document.createElement(&#x27;div&#x27;);
+          bars.className = &#x27;spu-bars&#x27;;
+          const revenueBar = document.createElement(&#x27;div&#x27;);
+          revenueBar.className = &#x27;spu-bar spu-bar-revenue&#x27;;
+          revenueBar.style.height = `${Math.max(2,month.revenue/maxBarValue*150)}px`;
+          const costBar = document.createElement(&#x27;div&#x27;);
+          costBar.className = &#x27;spu-bar spu-bar-cost&#x27;;
+          costBar.style.height = `${Math.max(2,month.cost/maxBarValue*150)}px`;
+          bars.append(revenueBar,costBar);
+          const profit = document.createElement(&#x27;span&#x27;);
+          profit.className = `text-small spu-number ${month.result&gt;=0?&#x27;spu-profit&#x27;:&#x27;spu-loss&#x27;}`;
+          profit.textContent = `${month.result&gt;=0?&#x27;+&#x27;:&#x27;−&#x27;}${compactDollars.format(Math.abs(month.result))}`;
+          const monthLabel = document.createElement(&#x27;span&#x27;);
+          monthLabel.className = &#x27;text-small text-muted&#x27;;
+          monthLabel.textContent = `${index+1}月`;
+          monthElement.append(bars,profit,monthLabel);
+          annualChart.append(monthElement);
+        });
+
+        let runningReach = 0;
+        let runningCalls = 0;
+        let runningWeeklyPaid = 0;
+        let runningMonthlyPaid = 0;
+        const cumulativeMonths = months.map(month =&gt; {
+          runningReach += month.reach;
+          runningCalls += month.calls;
+          runningWeeklyPaid += month.weeklySubscribers;
+          runningMonthlyPaid += month.monthlySubscribers;
+          return { reach:runningReach, calls:runningCalls, weeklyPaid:runningWeeklyPaid, monthlyPaid:runningMonthlyPaid };
+        });
+        const finalCumulative = cumulativeMonths[11];
+        get(&#x27;#spu-cumulative-reach&#x27;).textContent = integer.format(finalCumulative.reach);
+        get(&#x27;#spu-cumulative-calls&#x27;).textContent = integer.format(finalCumulative.calls);
+        get(&#x27;#spu-cumulative-paid&#x27;).textContent = integer.format(finalCumulative.weeklyPaid+finalCumulative.monthlyPaid);
+        get(&#x27;#spu-cumulative-paid-note&#x27;).textContent = `周 ${integer.format(finalCumulative.weeklyPaid)} · 月 ${integer.format(finalCumulative.monthlyPaid)}`;
+        const cumulativeChart = get(&#x27;#spu-cumulative-chart&#x27;);
+        const maxCumulativeCalls = Math.max(1,finalCumulative.calls);
+        cumulativeChart.replaceChildren();
+        cumulativeMonths.forEach((month,index) =&gt; {
+          const monthElement = document.createElement(&#x27;div&#x27;);
+          monthElement.className = &#x27;spu-month&#x27;;
+          monthElement.setAttribute(&#x27;aria-label&#x27;,`截至第${index+1}个月，累计触达${integer.format(month.reach)}人次，累计生成${integer.format(month.calls)}次，累计付费订阅${integer.format(month.weeklyPaid+month.monthlyPaid)}人次`);
+          const bars = document.createElement(&#x27;div&#x27;);
+          bars.className = &#x27;spu-bars&#x27;;
+          const usageBar = document.createElement(&#x27;div&#x27;);
+          usageBar.className = &#x27;spu-bar spu-bar-usage&#x27;;
+          usageBar.style.height = `${Math.max(2,month.calls/maxCumulativeCalls*150)}px`;
+          bars.append(usageBar);
+          const callsLabel = document.createElement(&#x27;span&#x27;);
+          callsLabel.className = &#x27;text-small spu-number&#x27;;
+          callsLabel.textContent = compactInteger.format(month.calls);
+          const monthLabel = document.createElement(&#x27;span&#x27;);
+          monthLabel.className = &#x27;text-small text-muted&#x27;;
+          monthLabel.textContent = `${index+1}月`;
+          monthElement.append(bars,callsLabel,monthLabel);
+          cumulativeChart.append(monthElement);
+        });
+      };
+      root.addEventListener(&#x27;input&#x27;,calculate);
+      root.addEventListener(&#x27;change&#x27;,calculate);
+      calculate();
+    })();
+  &lt;/script&gt;
+&lt;/div&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =&gt;
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest(&quot;[data-tooltip]&quot;)
+      : null;
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    document.removeEventListener(&quot;pointerover&quot;, handlePointerOpen);
+    document.removeEventListener(&quot;pointerout&quot;, handleLeave);
+    document.removeEventListener(&quot;focusin&quot;, handleFocusIn);
+    document.removeEventListener(&quot;focusout&quot;, handleLeave);
+    document.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    document.removeEventListener(&quot;contextmenu&quot;, handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener(&quot;pointerover&quot;, handlePointerOpen);
+  document.addEventListener(&quot;pointerout&quot;, handleLeave);
+  document.addEventListener(&quot;focusin&quot;, handleFocusIn);
+  document.addEventListener(&quot;focusout&quot;, handleLeave);
+  document.addEventListener(&quot;keydown&quot;, handleKeyDown);
+  document.addEventListener(&quot;contextmenu&quot;, handleContextMenu);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</body>
+</html>
